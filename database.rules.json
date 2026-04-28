@@ -1,0 +1,54 @@
+{
+  "rules": {
+    "_config": {
+      ".read": false,
+      ".write": false
+    },
+    "erp_data": {
+      ".read": "root.child('users').child(auth.uid).exists()",
+      ".write": false,
+      ".validate": "newData.hasChildren()",
+      "students": {
+        ".read": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'hod' || root.child('users').child(auth.uid).child('id').val() == $studentId",
+        ".write": "root.child('users').child(auth.uid).child('role').val() == 'admin'",
+        "$studentId": {
+          ".read": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'hod' || auth.uid == $studentId",
+          ".write": "root.child('users').child(auth.uid).child('role').val() == 'admin'"
+        }
+      },
+      "faculty": {
+        ".read": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'hod'",
+        ".write": "root.child('users').child(auth.uid).child('role').val() == 'admin'",
+        "$facultyId": {
+          ".read": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'hod' || auth.uid == $facultyId",
+          ".write": "root.child('users').child(auth.uid).child('role').val() == 'admin'"
+        }
+      },
+      "users": {
+        ".read": "root.child('users').child(auth.uid).exists()",
+        ".write": "auth.uid == $uid && root.child('users').child(auth.uid).child('role').val() != null",
+        "$uid": {
+          ".read": "auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin'",
+          ".write": "auth.uid == $uid && !data.hasChild('role') || root.child('users').child(auth.uid).child('role').val() == 'admin'"
+        }
+      },
+      "courses": {
+        ".read": true,
+        ".write": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'hod'"
+      },
+      "attendance": {
+        ".read": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'hod' || root.child('users').child(auth.uid).child('role').val() == 'faculty'",
+        ".write": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'faculty'"
+      },
+      "results": {
+        ".read": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'hod' || root.child('users').child(auth.uid).child('role').val() == 'faculty'",
+        ".write": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'faculty'"
+      },
+      "audit_logs": {
+        ".read": "root.child('users').child(auth.uid).child('role').val() == 'admin'",
+        ".write": false,
+        ".validate": "newData.hasChildren()"
+      }
+    }
+  }
+}
